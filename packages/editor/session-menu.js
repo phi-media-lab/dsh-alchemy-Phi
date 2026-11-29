@@ -1,5 +1,6 @@
 const editor = 'alchemy-editor';
 const terminal = 'alchemy-ghostty';
+const review = 'alchemy-review';
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
 
 function dockPanes(sessionId) {
@@ -9,27 +10,27 @@ function dockPanes(sessionId) {
     .sort((a,b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
 }
 
-function pair(side, sessionId, panes) {
+function pair(side, sessionId, panes, companion) {
   const tabs = side.openTabs.getSnapshot().filter(tab => tab.sessionId === sessionId);
-  const ghostty = tabs.find(tab => tab.kind === terminal);
-  // Keep the existing terminal occurrence, including its connection to the PTY.
+  const companionTab = tabs.find(tab => tab.kind === companion);
+  // Reuse the companion tab in its current pane, preserving a live Ghostty PTY.
   function paneOf(tab) {
     return tab && panes.find(pane => pane.querySelector(
       '[data-dockkit-tab="' + CSS.escape(tab.tabId) + '"]'))?.dataset.dockkitPane;
   }
-  const terminalPane = paneOf(ghostty);
+  const companionPane = paneOf(companionTab);
   const editorTab = tabs.find(tab => tab.kind === editor);
   const previousEditorPane = paneOf(editorTab);
   const first = panes[0].dataset.dockkitPane;
   const second = panes[1]?.dataset.dockkitPane ?? side.split(first);
-  const editorPane = terminalPane === first ? second ?? first :
-    terminalPane ? first : previousEditorPane ?? first;
-  const ghosttyPane = editorPane === first ? second ?? first : first;
+  const editorPane = companionPane === first ? second ?? first :
+    companionPane ? first : previousEditorPane ?? first;
+  const otherPane = editorPane === first ? second ?? first : first;
   side.openTab(editor, {paneId:editorPane});
   // After widening a one-pane layout, retire the old editor view only after the new one opens.
   if (previousEditorPane && previousEditorPane !== editorPane) side.close(editorTab.tabId);
-  if (ghostty) side.focus(ghostty.tabId);
-  else side.openTab(terminal, {paneId:ghosttyPane});
+  if (companionTab) side.focus(companionTab.tabId);
+  else side.openTab(companion, {paneId:otherPane});
   return Boolean(second);
 }
 
@@ -45,13 +46,18 @@ export function registerSessionMenu(ctx, request) {
       await frame();
       if (side.mounted.getSnapshot() !== sessionId) return;
       if (!side.isExpanded()) side.toggleExpanded();
-      if (action === 'pair') {
+      if (action === 'review' || action === 'notes') {
+        await request(sessionId,'openFile',{file:'notes.md'});
+        if (side.mounted.getSnapshot() !== sessionId) return;
+      }
+      if (action === 'pair' || action === 'review') {
+        const companion = action === 'review' ? review : terminal;
         // A floating workbench tab must rejoin the dock before the two panes are placed.
         for (const floating of document.querySelectorAll('[data-dockkit-float]')) {
           const target = side.focusedTarget(floating);
           if (target?.sessionId !== sessionId) continue;
           const tab = side.openTabs.getSnapshot().find(t => t.sessionId === sessionId && t.tabId === target.tabId);
-          if (tab?.kind === editor || tab?.kind === terminal) side.dock(target.paneId);
+          if (tab?.kind === editor || tab?.kind === companion) side.dock(target.paneId);
         }
         let panes;
         const deadline = performance.now() + 3000;
@@ -61,13 +67,9 @@ export function registerSessionMenu(ctx, request) {
           panes = dockPanes(sessionId);
         } while (!panes.length && performance.now() < deadline);
         if (!panes.length) throw new Error(label('Could not open the session sidebar.', '无法打开会话侧栏。'));
-        if (!pair(side,sessionId,panes)) scope.contextMenus.notify(label(
+        if (!pair(side,sessionId,panes,companion)) scope.contextMenus.notify(label(
           'Opened as tabs. Widen the sidebar to split it.', '已在同一栏打开两个标签。拉宽侧栏后可再选一次以分栏。'),true);
         return;
-      }
-      if (action === 'notes') {
-        await request(sessionId,'openFile',{file:'notes.md'});
-        if (side.mounted.getSnapshot() !== sessionId) return;
       }
       const tab = side.openTabs.getSnapshot().find(t => t.sessionId === sessionId && t.kind === editor);
       // Naming an existing editor as the replacement reveals it in its own pane (docked or floating).
@@ -86,7 +88,8 @@ export function registerSessionMenu(ctx, request) {
         {id:'files', label:label('Open session file…','打开会话文件…'), run:() => open(sessionId,'files')},
         {id:'notes', label:label('Session notes','会话笔记'), run:() => open(sessionId,'notes')}
       );
-      return [{id:'workbench',label:'DSH Alchemy',children}];
+      return [{id:'workbench',label:'DSH Alchemy',children},
+        {id:'review',label:label('Experiment review','实验复核'),run:()=>open(sessionId,'review')}];
     }
 
     scope.effect(() => scope.contextMenus.register({

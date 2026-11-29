@@ -1,0 +1,10 @@
+.alchemy-review {height:100%;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--alchemy-bg);color:var(--alchemy-fg);font:13px system-ui,sans-serif}
+.alchemy-review-controls,.alchemy-review-shots {display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--alchemy-border);flex-wrap:wrap}
+.alchemy-review-controls label,.alchemy-review-shots {display:flex;align-items:center;gap:8px;min-width:0}
+.alchemy-review-controls label {flex:1 1 140px}
+.alchemy-review select,.alchemy-review button {background:var(--alchemy-raised);color:inherit;border:1px solid var(--alchemy-border);border-radius:4px;font:inherit;padding:3px 5px}
+.alchemy-review select {flex:1;min-width:0;max-width:100%}
+.alchemy-review .alchemy-review-command {flex:none;max-height:24%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:8px}
+.alchemy-review-output {min-height:0;min-width:0;flex:1;overflow:hidden}
+.alchemy-review-output .cm-scroller {overflow:auto}
+.alchemy-review p,.alchemy-review [role=alert] {margin:8px}

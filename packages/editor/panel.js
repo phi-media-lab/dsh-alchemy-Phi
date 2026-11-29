@@ -16,6 +16,7 @@ import {surfaceProperties} from '../workbench/workbench-appearance.js';
 import {wideCharacterSpacing} from '../workbench/workbench-text.js';
 import {fileExplorer} from './file-explorer.js';
 import {registerSessionMenu} from './session-menu.js';
+import {registerReviewPanel} from './review-panel.js';
 import {minimap} from './minimap.js';
 import iconCss from './material-icons.css';
 
@@ -283,4 +284,6 @@ function mount(root,sessionId,request,openReference) {
 }
 
 registerPanel({id:'@dsh-alchemy/editor',kind:'alchemy-editor',title:navigator.language.toLowerCase().startsWith('zh')?'编辑器':'Editor',
-  order:1,className:'alchemy-editor alchemy-workbench',setup:registerSessionMenu,mount,css:textCss+iconCss+css});
+  order:1,className:'alchemy-editor alchemy-workbench',setup(ctx,request,React) {
+    registerReviewPanel(ctx,request,React);registerSessionMenu(ctx,request);
+  },mount,css:textCss+iconCss+css});

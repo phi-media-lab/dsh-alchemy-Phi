@@ -10,6 +10,8 @@ Right-click a session name and choose **DSH Alchemy → Editor + Ghostty**. In a
 
 The editor’s **+** creates a file. The AI can open and edit the same files through its session tools. Ghostty starts in the session directory under `.alchemy/sessions/` in your workspace, and both of you can run a command there and read its output.
 
+Right-click a session and choose **Experiment review** to read its `notes.md` alongside the evidence. Choose an input under **Evidence**, then select the screen saved when that input was sent or when the terminal was read later. A screen can contain output from earlier commands. **Earlier records** loads older activity. For experiments you type in Ghostty, the review also lists UTF-8 `.txt` and `.log` files saved under the session’s `review/` directory (up to 1 MiB per file).
+
 ## Try two explanations
 
 Create `sample.txt` in the editor and save these two lines.
@@ -32,6 +34,13 @@ Ask the AI to change the second line to `keep` and rerun the command. Both expla
 ## Leave a note you can revisit
 
 Together, write down which explanation the output supports and what in the command accounts for it. Copy the decisive input, command and output into `notes.md`. If another question comes up, leave it there too. For instance, what would happen if you removed `-x`? Either of you can try it and update the note.
+
+To keep the exact match and its line number alongside your notes, run the following in the session directory in Ghostty, then click **Refresh** in the review panel.
+
+```sh
+mkdir -p review
+(set -x; grep -nx keep sample.txt) > review/exact-match.log 2>&1
+```
 
 ## Try it as a teaching exercise
 

@@ -25,7 +25,7 @@ Open the local URL printed by DSH and choose a workspace. The default Alchemy pr
 
 “I think the author’s claim holds only under this assumption. Can we find a passage that settles it?” Put the claim and passage side by side in the editor. Either of you can mark the phrase that supports a reading or offer a case it fails to explain.
 
-“These two runs used the same input. Why did they disagree?” Open the files together, compare the commands in Ghostty, and try a change that would distinguish your explanations. Copy the relevant output to the session notebook. Named terminal archives and clickable citations are planned.
+“These two runs used the same input. Why did they disagree?” Open the files together, compare the commands in Ghostty, and try a change that would distinguish your explanations. Right-click the session and choose **Experiment review** to compare its notes with recorded terminal inputs, screens and saved text logs. Named terminal archives and clickable citations are planned.
 
 ## Guides
 

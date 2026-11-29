@@ -14,7 +14,7 @@ export function registerPanel({id, kind, title, order, className, mount, css, se
         }
         return response.value.data;
       }
-      setup?.(ctx, request);
+      setup?.(ctx, request, React);
       function Panel({sessionId,useTabInfo}) {
         const {tab} = useTabInfo();
         const panel = React.useRef(null);
