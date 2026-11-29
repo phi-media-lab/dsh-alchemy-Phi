@@ -1,0 +1,21 @@
+{
+  "name": "dsh-alchemy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "node --test packages/workbench/*.test.js",
+    "setup": "node scripts/profile.js setup",
+    "web": "node scripts/profile.js web"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.2.2-rc.1"
+  }
+}

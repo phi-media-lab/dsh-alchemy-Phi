@@ -1,0 +1,242 @@
+--- a/dist/ghostty-web.js
++++ b/dist/ghostty-web.js
+@@ -1669,8 +1669,13 @@
+   // ==========================================================================
+   measureFont() {
+-    const Q = document.createElement("canvas").getContext("2d");
+-    Q.font = `${this.fontSize}px ${this.fontFamily}`;
+-    const g = Q.measureText("M"), E = Math.ceil(g.width), C = g.actualBoundingBoxAscent || this.fontSize * 0.8, I = g.actualBoundingBoxDescent || this.fontSize * 0.2, D = Math.ceil(C + I) + 2, o = Math.ceil(C) + 1;
+-    return { width: E, height: D, baseline: o };
++    const ctx = document.createElement("canvas").getContext("2d");
++    ctx.font = `${ALCHEMY_FONT_WEIGHT} ${this.fontSize}px ${this.fontFamily}`;
++    const font = ctx.measureText("Mg");
++    const ascent = font.fontBoundingBoxAscent ?? font.actualBoundingBoxAscent;
++    const descent = font.fontBoundingBoxDescent ?? font.actualBoundingBoxDescent;
++    // The native 12 pt Ghostty grid is 14 x 40 backing pixels on this 2x display.
++    const scale = this.fontSize / ALCHEMY_FONT_SIZE, width = ALCHEMY_CELL_WIDTH * scale, height = Math.round(ALCHEMY_LINE_HEIGHT * scale);
++    const baseline = Math.round((height - ascent - descent) / 2 + ascent);
++    return { naturalWidth: width, width, height, baseline, cursorHeight: Math.min(height, Math.round(ascent + descent)) };
+   }
+   /**
+@@ -1692,8 +1697,26 @@
+    * Resize canvas to fit terminal dimensions
+    */
+-  resize(A, Q) {
+-    const g = A * this.metrics.width, E = Q * this.metrics.height;
+-    this.canvas.style.width = `${g}px`, this.canvas.style.height = `${E}px`, this.canvas.width = g * this.devicePixelRatio, this.canvas.height = E * this.devicePixelRatio, this.ctx.scale(this.devicePixelRatio, this.devicePixelRatio), this.ctx.textBaseline = "alphabetic", this.ctx.textAlign = "left", this.ctx.fillStyle = this.theme.background, this.ctx.fillRect(0, 0, g, E);
++  fittedWidth(cols) {
++    const natural = this.metrics.naturalWidth;
++    // Only distribute a partial cell. Other clients may own a different PTY size.
++    return Math.floor(this.viewportWidth / natural) === cols ? this.viewportWidth : cols * natural;
+   }
++  cellX(col) {
++    return Math.round(col * this.metrics.width * this.scaleX) / this.scaleX;
++  }
++  resize(cols, rows) {
++    const width = this.fittedWidth(cols), height = rows * this.metrics.height;
++    this.metrics.width = width / cols;
++    this.canvas.style.width = width + "px";
++    this.canvas.style.height = height + "px";
++    this.canvas.width = Math.round(width * this.devicePixelRatio);
++    this.canvas.height = Math.round(height * this.devicePixelRatio);
++    this.scaleX = this.canvas.width / width;
++    this.ctx.scale(this.scaleX, this.devicePixelRatio);
++    this.ctx.textBaseline = "alphabetic";
++    this.ctx.textAlign = "left";
++    this.ctx.fillStyle = this.theme.background;
++    this.ctx.fillRect(0, 0, width, height);
++  }
+   // ==========================================================================
+   // Main Rendering
+@@ -1702,11 +1725,22 @@
+    * Render the terminal buffer to canvas
+    */
+-  render(A, Q = !1, g = 0, E, C = 1) {
+-    var U;
++  render(A, Q = !1, g = 0, E, C = E?.scrollbarOpacity ?? 0) {
+     this.currentBuffer = A;
+     const I = A.getCursor(), D = A.getDimensions(), o = E ? E.getScrollbackLength() : 0;
+-    (U = A.needsFullRedraw) != null && U.call(A) && (Q = !0), (this.canvas.width !== D.cols * this.metrics.width * this.devicePixelRatio || this.canvas.height !== D.rows * this.metrics.height * this.devicePixelRatio) && (this.resize(D.cols, D.rows), Q = !0), g !== this.lastViewportY && (Q = !0, this.lastViewportY = g);
++    const width = this.fittedWidth(D.cols);
++    if (A.needsFullRedraw?.()) Q = true;
++    if (!this.scaleX || this.metrics.width !== width / D.cols ||
++        this.canvas.width !== Math.round(width * this.devicePixelRatio) ||
++        this.canvas.height !== Math.round(D.rows * this.metrics.height * this.devicePixelRatio)) {
++      this.resize(D.cols, D.rows);
++      Q = true;
++    }
++    if (g !== this.lastViewportY) {
++      this.lastViewportY = g;
++      Q = true;
++    }
+     const s = I.x !== this.lastCursorPosition.x || I.y !== this.lastCursorPosition.y;
+-    if (s || this.cursorBlink) {
++    const showCursor = g === 0 && I.visible && this.cursorVisible;
++    if (s || showCursor !== this.lastCursorVisible) {
+       if (!Q && !A.isRowDirty(I.y)) {
+         const M = A.getLine(I.y);
+@@ -1784,5 +1818,10 @@
+       c && this.renderLine(c, M, D.cols);
+     }
+-    g === 0 && I.visible && this.cursorVisible && this.renderCursor(I.x, I.y), E && C > 0 && this.renderScrollbar(g, o, D.rows, C), this.lastCursorPosition = { x: I.x, y: I.y }, A.clearDirty();
++    this.lastCursorVisible = showCursor;
++    if (showCursor) this.renderCursor(I.x, I.y);
++    if (E && (C > 0 || this.scrollbar && !this.scrollbar.hidden))
++      this.renderScrollbar(g, o, D.rows, C);
++    this.lastCursorPosition = { x: I.x, y: I.y };
++    A.clearDirty();
+   }
+   /**
+@@ -1815,5 +1854,5 @@
+    */
+   renderCellBackground(A, Q, g) {
+-    const E = Q * this.metrics.width, C = g * this.metrics.height, I = this.metrics.width * A.width;
++    const E = this.cellX(Q), C = g * this.metrics.height, I = this.cellX(Q + A.width) - E;
+     if (this.isInSelection(Q, g)) {
+       this.ctx.fillStyle = this.theme.selectionBackground, this.ctx.fillRect(E, C, I, this.metrics.height);
+@@ -1829,10 +1868,12 @@
+   renderCellText(A, Q, g, E) {
+     var k;
+-    const C = Q * this.metrics.width, I = g * this.metrics.height, D = this.metrics.width * A.width;
++    const C = this.cellX(Q), I = g * this.metrics.height, D = this.cellX(Q + A.width) - C;
+     if (A.flags & G.INVISIBLE)
+       return;
+     const o = this.isInSelection(Q, g);
+-    let w = "";
+-    if (A.flags & G.ITALIC && (w += "italic "), A.flags & G.BOLD && (w += "bold "), this.ctx.font = `${w}${this.fontSize}px ${this.fontFamily}`, E)
++    const weight = A.flags & G.BOLD ? "bold" : ALCHEMY_FONT_WEIGHT;
++    const italic = A.flags & G.ITALIC ? "italic " : "";
++    this.ctx.font = `${italic}${weight} ${this.fontSize}px ${this.fontFamily}`;
++    if (E)
+       this.ctx.fillStyle = E;
+     else if (o)
+@@ -1845,5 +1886,5 @@
+     const s = C, h = I + this.metrics.baseline;
+     let N;
+-    if (A.grapheme_len > 0 && ((k = this.currentBuffer) != null && k.getGraphemeString) ? N = this.currentBuffer.getGraphemeString(g, Q) : N = String.fromCodePoint(A.codepoint || 32), this.ctx.fillText(N, s, h), A.flags & G.FAINT && (this.ctx.globalAlpha = 1), A.flags & G.UNDERLINE) {
++    if (A.grapheme_len > 0 && ((k = this.currentBuffer) != null && k.getGraphemeString) ? N = this.currentBuffer.getGraphemeString(g, Q) : N = String.fromCodePoint(A.codepoint || 32), this.ctx.fillText(N, s, h, D), A.flags & G.FAINT && (this.ctx.globalAlpha = 1), A.flags & G.UNDERLINE) {
+       const t = I + this.metrics.baseline + 2;
+       this.ctx.strokeStyle = this.ctx.fillStyle, this.ctx.lineWidth = 1, this.ctx.beginPath(), this.ctx.moveTo(C, t), this.ctx.lineTo(C + D, t), this.ctx.stroke();
+@@ -1870,11 +1911,11 @@
+   renderCursor(A, Q) {
+     var C;
+-    const g = A * this.metrics.width, E = Q * this.metrics.height;
++    const g = this.cellX(A), E = Q * this.metrics.height, width = this.cellX(A + 1) - g;
+     switch (this.ctx.fillStyle = this.theme.cursor, this.cursorStyle) {
+       case "block":
+-        this.ctx.fillRect(g, E, this.metrics.width, this.metrics.height);
++        this.ctx.fillRect(g, E, width, this.metrics.height);
+         {
+           const o = (C = this.currentBuffer) == null ? void 0 : C.getLine(Q);
+-          o != null && o[A] && (this.ctx.save(), this.ctx.beginPath(), this.ctx.rect(g, E, this.metrics.width, this.metrics.height), this.ctx.clip(), this.renderCellText(o[A], A, Q, this.theme.cursorAccent), this.ctx.restore());
++          o != null && o[A] && (this.ctx.save(), this.ctx.beginPath(), this.ctx.rect(g, E, width, this.metrics.height), this.ctx.clip(), this.renderCellText(o[A], A, Q, this.theme.cursorAccent), this.ctx.restore());
+         }
+         break;
+@@ -1884,11 +1925,11 @@
+           g,
+           E + this.metrics.height - I,
+-          this.metrics.width,
++          width,
+           I
+         );
+         break;
+       case "bar":
+-        const D = Math.max(2, Math.floor(this.metrics.width * 0.15));
+-        this.ctx.fillRect(g, E, D, this.metrics.height);
++        const height = this.metrics.cursorHeight, top = E + Math.floor((this.metrics.height - height) / 2);
++        this.ctx.fillRect(g, top, Math.max(1, Math.round(this.fontSize / 12)), height);
+         break;
+     }
+@@ -1963,12 +2004,29 @@
+    * @param opacity Opacity level (0-1) for fade in/out effect
+    */
+-  renderScrollbar(A, Q, g, E = 1) {
+-    const C = this.ctx, I = this.canvas.height / this.devicePixelRatio, D = this.canvas.width / this.devicePixelRatio, o = 8, w = D - o - 4, s = 4, h = I - s * 2;
+-    if (C.clearRect(w - 2, 0, o + 6, I), C.fillStyle = this.theme.background, C.fillRect(w - 2, 0, o + 6, I), E <= 0 || Q === 0)
++  renderScrollbar(viewportY, history, rows, opacity) {
++    if (history === 0 || !opacity) {
++      if (this.scrollbar) this.scrollbar.hidden = true;
+       return;
+-    const N = Q + g, k = Math.max(20, g / N * h), t = A / Q, a = s + (h - k) * (1 - t);
+-    C.fillStyle = `rgba(128, 128, 128, ${0.1 * E})`, C.fillRect(w, s, o, h);
+-    const U = A > 0 ? 0.5 : 0.3;
+-    C.fillStyle = `rgba(128, 128, 128, ${U * E})`, C.fillRect(w, a, o, k);
++    }
++    if (!this.scrollbar) {
++      const track = document.createElement("div");
++      track.contentEditable = "false";
++      track.setAttribute("aria-hidden", "true");
++      Object.assign(track.style, {
++        position: "absolute", right: "0", top: "4px", width: "8px", cursor: "default",
++        backgroundImage: "linear-gradient(#9aa1ab, #9aa1ab)", backgroundRepeat: "no-repeat"
++      });
++      this.canvas.after(track);
++      this.scrollbar = track;
++    }
++    const track = this.scrollbar;
++    const height = Math.max(0, parseFloat(this.canvas.style.height) - 8);
++    const thumb = Math.min(height, Math.max(20, rows / (history + rows) * height));
++    const top = (height - thumb) * (1 - viewportY / history);
++    track.hidden = false;
++    track.style.height = height + "px";
++    track.style.backgroundSize = "3px " + thumb + "px";
++    track.style.backgroundPosition = "right 0 top " + top + "px";
++    track.style.opacity = String(opacity * 0.55);
+   }
+   getMetrics() {
+@@ -2034,4 +2092,5 @@
+   dispose() {
+     this.stopCursorBlink();
++    this.scrollbar?.remove();
+   }
+ }
+@@ -2582,6 +2641,6 @@
+       if (E === 0)
+         return;
+-      const C = this.canvas.getBoundingClientRect(), I = g.clientX - C.left, D = g.clientY - C.top, o = C.width, w = C.height, s = 8, h = o - s - 4, N = 4;
+-      if (I >= h && I <= h + s) {
++      if (g.target === this.renderer.scrollbar) {
++        const bounds = this.canvas.getBoundingClientRect(), D = g.clientY - bounds.top, w = bounds.height, N = 4;
+         g.preventDefault(), g.stopPropagation(), g.stopImmediatePropagation();
+         const k = w - N * 2, t = this.rows, a = E + t, e = Math.max(20, t / a * k), U = this.viewportY / E, M = N + (k - e) * (1 - U);
+@@ -2657,6 +2716,5 @@
+       return;
+     this.selectionManager && this.selectionManager.clearSelection(), this.renderer.resize(this.cols, this.rows);
+-    const A = this.renderer.getMetrics();
+-    this.canvas.width = A.width * this.cols, this.canvas.height = A.height * this.rows, this.canvas.style.width = `${A.width * this.cols}px`, this.canvas.style.height = `${A.height * this.rows}px`, this.renderer.render(this.wasmTerm, !0, this.viewportY, this);
++    this.renderer.render(this.wasmTerm, !0, this.viewportY, this);
+   }
+   /**
+@@ -2841,6 +2899,5 @@
+       try {
+         this.cols = A, this.rows = Q, this.wasmTerm.resize(A, Q), this.renderer.resize(A, Q);
+-        const g = this.renderer.getMetrics();
+-        this.canvas.width = g.width * A, this.canvas.height = g.height * Q, this.canvas.style.width = `${g.width * A}px`, this.canvas.style.height = `${g.height * Q}px`, this.resizeEmitter.fire({ cols: A, rows: Q }), this.renderer.render(this.wasmTerm, !0, this.viewportY, this);
++        this.resizeEmitter.fire({ cols: A, rows: Q }), this.renderer.render(this.wasmTerm, !0, this.viewportY, this);
+       } catch (g) {
+         console.error("Terminal resize failed:", g);
+@@ -3293,5 +3350,5 @@
+   }
+ }
+-const EA = 2, CA = 1, IA = 15, DA = 100;
++const EA = 2, CA = 1, DA = 100;
+ class wA {
+   constructor() {
+@@ -3341,5 +3398,5 @@
+    * - Terminal element padding
+    * - Font metrics (character cell size)
+-   * - Scrollbar width reservation
++   * - Natural font advance before distributing the partial cell
+    *
+    * @returns Proposed dimensions or undefined if cannot calculate
+@@ -3358,8 +3415,8 @@
+     if (typeof E.clientWidth > "u")
+       return;
+-    const C = window.getComputedStyle(E), I = Number.parseInt(C.getPropertyValue("padding-top")) || 0, D = Number.parseInt(C.getPropertyValue("padding-bottom")) || 0, o = Number.parseInt(C.getPropertyValue("padding-left")) || 0, w = Number.parseInt(C.getPropertyValue("padding-right")) || 0, s = E.clientWidth, h = E.clientHeight;
++    const C = window.getComputedStyle(E), I = Number.parseInt(C.getPropertyValue("padding-top")) || 0, D = Number.parseInt(C.getPropertyValue("padding-bottom")) || 0, o = Number.parseInt(C.getPropertyValue("padding-left")) || 0, w = Number.parseInt(C.getPropertyValue("padding-right")) || 0, s = E.getBoundingClientRect().width, h = E.clientHeight;
+     if (s === 0 || h === 0)
+       return;
+-    const N = s - o - w - IA, k = h - I - D, t = Math.max(EA, Math.floor(N / g.width)), a = Math.max(CA, Math.floor(k / g.height));
++    const N = s - o - w, k = h - I - D, t = Math.max(EA, Math.floor(N / g.naturalWidth)), a = Math.max(CA, Math.floor(k / g.height));
+     return { cols: t, rows: a };
+   }

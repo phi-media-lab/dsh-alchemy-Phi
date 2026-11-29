@@ -4,7 +4,22 @@
 
 DSH Alchemy 是 Phi Media Lab 在 DeepSeek Harness（DSH）里探索实验式学习的项目。每个会话扮演学生。你一次提一个问题，让学生先做预测，再一起改动一个条件，看看实际发生了什么。学生把结论写进自己的笔记，也记下哪条证据让自己改了主意。
 
-**现在就能试**　你可以在已有的 DSH 会话里，用普通编辑器和 shell 跟着双语指南做一次实验。共享编辑器、Ghostty 终端和命令归档已经在原型工作台运行。下一步是把它们打包，让同事在全新的 DSH 工作区也能安装使用。
+首个可安装版本包括共享编辑器、Ghostty 和八个学生工具。人和学生可以编辑同一份文件，在同一个 shell 运行命令。每个会话从空白笔记开始。命名终端归档和可点击的输出引用安排在后续里程碑。
+
+## 启动工作台
+
+准备 Node.js 24.9 或更高版本、npm 和 pnpm，然后运行以下命令。
+
+```sh
+git clone https://github.com/phi-media-lab/dsh-alchemy-Phi.git
+cd dsh-alchemy-Phi
+npm ci
+npm run build
+npm run setup
+npm run web
+```
+
+打开 DSH 在终端打印的本地网址，选择工作区。Alchemy 默认使用独立的 `~/.dsh-alchemy`。要换目录，在安装和启动时指定同一个 `ALCHEMY_HOME`。插件从当前克隆目录加载，移动目录后请再运行一次 setup。[第一次学生会话](docs/QUICKSTART.zh-CN.md)
 
 ## 一次会话怎么进行
 

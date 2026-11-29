@@ -2,7 +2,7 @@
 
 English · [简体中文](ARCHITECTURE.zh-CN.md) · [Project home](../README.md)
 
-In the original workbench, the person and the model share a session directory and an interactive terminal. The following is the behavior the portable edition aims to preserve. This repository currently contains the guides for that work.
+The portable workbench has three packages. The host package owns session files, revisions and student tools. The editor and Ghostty each register an independent DSH panel. The diagram also shows the planned command archive and note links as dashed arrows.
 
 ## Two panels and one conversation
 
@@ -14,13 +14,13 @@ flowchart LR
     H --> G[Ghostty]
     G <--> T[Shared shell]
     S <--> T
-    T --> A[Command archive]
-    N[Student note] -->|cites output lines| A
+    T -.-> A[Command archive]
+    N[Student note] -.->|cites output lines| A
 ```
 
-The conversation is where the student predicts and revises. The editor panel is for files. The person edits through the UI, the model edits through session tools, and both see the saved changes. Concurrent edits to the same revision should leave the draft recoverable. The Ghostty panel connects both participants to the same shell and working directory. Giving a new experiment its own named terminal also gives it a separate shell and archive.
+The conversation is where the student predicts and revises. The editor panel is for files. The person edits through the UI, the model edits through session tools, and both see the saved changes. Concurrent edits to the same revision should leave the draft recoverable. The Ghostty panel connects both participants to the same shell and working directory. Each session currently owns one shared terminal. Its starting directory is session-specific. DSH applies the session’s shell permissions across the workspace.
 
-An archived experiment has a readable UTF-8 transcript and an index of commands. Notes can identify a command, the version of its output and a range of lines. That distinction matters when further commands append more text. In the prototype, per-command indexing uses zsh hooks; other shells need their own verification.
+In the prototype, an archived experiment has a readable UTF-8 transcript and an index of commands. Notes can identify a command, the version of its output and a range of lines. That distinction matters when further commands append more text. In the prototype, per-command indexing uses zsh hooks; other shells need their own verification.
 
 ## What belongs where
 
@@ -39,4 +39,4 @@ The prototype integrates with DSH `0.2.2-rc.1`. Its shared terminal uses that ve
 3. Open unrelated material in a second session. Verify that edits and archives remain scoped to the session that created them.
 4. Repeat a small experiment locally and on a user-configured SSH host. Record which host ran it and which shell supports command-level citations.
 
-Document the combinations that pass before publishing installation commands and a compatibility table.
+Verified on macOS arm64 with Node.js 25.9 and DSH 0.2.2-rc.1: clean npm installation, both panels, a shared file edited from both sides, and a real shared PTY. The student-side check invoked the registered tools directly. Named archives, clickable citations, Linux and remote SSH runs are pending.

@@ -4,7 +4,22 @@ English · [简体中文](README.zh-CN.md)
 
 DSH Alchemy is Phi Media Lab’s project for learning through experiments in DeepSeek Harness (DSH). Each session plays the student. You ask one question, the student commits to a prediction, and together you change one thing and look at what actually happened. The session keeps its own notes, including the evidence that changed its mind.
 
-**Available today:** a bilingual session guide you can try in an existing DSH session with an ordinary editor and shell. The shared editor, Ghostty terminal and command archive run in the original workbench. Packaging them for installation in a fresh DSH workspace is the next milestone.
+The first installable version includes the shared editor, Ghostty and eight student tools for working on the same files and shell. Each session starts with a blank notebook. Named terminal archives and clickable output citations are planned for a later milestone.
+
+## Run the workbench
+
+Use Node.js 24.9 or newer, npm and pnpm. From a terminal:
+
+```sh
+git clone https://github.com/phi-media-lab/dsh-alchemy-Phi.git
+cd dsh-alchemy-Phi
+npm ci
+npm run build
+npm run setup
+npm run web
+```
+
+Open the local URL printed by DSH and choose a workspace. The default Alchemy profile lives in `~/.dsh-alchemy`; set `ALCHEMY_HOME` for both setup and launch to use a different directory. The profile links plugins from this checkout. After moving it, run setup again. [First session](docs/QUICKSTART.md)
 
 ## How a session works
 

@@ -1,0 +1,3 @@
+- insert:
+    - id: alchemy-workbench
+      name: '@dsh-alchemy/workbench'

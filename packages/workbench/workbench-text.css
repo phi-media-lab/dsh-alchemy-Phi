@@ -1,0 +1,29 @@
+/* Both CodeMirror instances have their own runtime. Style their public DOM identically. */
+.alchemy-workbench .alchemy-text-view {
+  height:100%;
+  background:var(--alchemy-bg);
+  color:var(--alchemy-fg);
+  font-size:var(--alchemy-size);
+}
+.alchemy-workbench .alchemy-text-view.cm-focused {outline:0}
+.alchemy-workbench .alchemy-text-view .cm-scroller,
+.alchemy-workbench .alchemy-mono {
+  font:var(--alchemy-weight) var(--alchemy-size)/var(--alchemy-line) var(--alchemy-font);
+  letter-spacing:calc(var(--alchemy-cell) - 1ch);
+  font-variant-ligatures:none;
+  font-kerning:none;
+  text-autospace:no-autospace;
+  text-spacing-trim:space-all;
+}
+.alchemy-workbench .alchemy-wide {letter-spacing:calc(2 * var(--alchemy-cell) - var(--alchemy-glyph))}
+.alchemy-workbench .alchemy-text-view .cm-content {padding-block:var(--alchemy-inset-y);caret-color:var(--alchemy-fg)}
+.alchemy-workbench .alchemy-text-view .cm-line {padding-inline:var(--alchemy-inset-left) var(--alchemy-inset-right)}
+.alchemy-workbench .alchemy-text-view .cm-gutters {background:var(--alchemy-bg);color:var(--alchemy-muted);border:0}
+.alchemy-workbench .alchemy-text-view .cm-lineNumbers .cm-gutterElement {padding-inline:var(--alchemy-inset-left) 3px}
+.alchemy-workbench .alchemy-text-view .cm-activeLineGutter {background:transparent;color:var(--alchemy-fg)}
+.alchemy-workbench .alchemy-text-view .cm-selectionBackground,
+.alchemy-workbench .alchemy-text-view.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background:var(--alchemy-selection);
+}
+.alchemy-workbench .alchemy-text-view .cm-content ::selection,
+.alchemy-workbench .alchemy-text-view .cm-content::selection {background:var(--alchemy-selection);color:var(--alchemy-selected-text)}

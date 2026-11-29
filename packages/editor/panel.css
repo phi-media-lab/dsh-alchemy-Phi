@@ -1,0 +1,94 @@
+.alchemy-editor {
+  position:relative;
+  height:100%;
+  width:100%;
+  min-height:0;
+  overflow:hidden;
+  color-scheme:dark;
+  background:var(--alchemy-bg);
+  color:var(--alchemy-fg);
+}
+.alchemy-editor .cm-cursor { border-left:1px solid var(--alchemy-fg); }
+.alchemy-editor .cm-content .cm-matchingBracket { background:var(--alchemy-selection); }
+.alchemy-editor .cm-content .cm-nonmatchingBracket { text-decoration:underline wavy var(--alchemy-error); background:transparent; }
+.alchemy-editor .error { position:absolute; bottom:0; margin:0; padding:5px 10px; color:var(--alchemy-error); background:var(--alchemy-bg); font:12px system-ui; }
+.alchemy-editor dialog { border:1px solid var(--alchemy-border); border-radius:5px; background:var(--alchemy-bg); color:var(--alchemy-fg); padding:14px; width:min(450px,85vw); font:14px system-ui; }
+.alchemy-editor dialog::backdrop { background:#10151b77; }
+.alchemy-editor dialog pre { white-space:pre-wrap; max-height:36vh; overflow:auto; background:var(--alchemy-raised); padding:8px; font:var(--alchemy-weight) var(--alchemy-size)/var(--alchemy-line) var(--alchemy-font); }
+.alchemy-editor dialog button { color:inherit; padding:5px 8px; border:1px solid #4f4f4f; border-radius:4px; background:var(--alchemy-bg); margin:5px 6px 0 0; cursor:pointer; font:inherit; }
+.alchemy-editor dialog button:hover { background:#303030; }
+
+.alchemy-editor a.alchemy-output-ref {color:var(--alchemy-link);text-decoration:underline;cursor:pointer;}
+
+.alchemy-editor {
+  container-type:inline-size;
+  display:grid;
+  grid-template-columns:min(var(--alchemy-tree-width,clamp(144px,35%,248px)),45%) minmax(0,1fr);
+  font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.alchemy-editor.alchemy-tree-collapsed {grid-template-columns:26px minmax(0,1fr)}
+.alchemy-editor :is(.alchemy-explorer,.alchemy-editor-main) {display:flex;position:relative;flex-direction:column;min-height:0;min-width:0}
+.alchemy-editor .alchemy-explorer {
+  --tree-inset:16px;
+  background:var(--alchemy-bg);user-select:none;
+  font:400 13px/22px -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;
+  letter-spacing:normal;-webkit-font-smoothing:antialiased;
+}
+.alchemy-editor :where(.alchemy-explorer,.alchemy-editor-main,.alchemy-file-picker) button {
+  appearance:none;display:flex;align-items:center;gap:5px;min-width:0;margin:0;
+  border:0;border-radius:0;box-shadow:none;color:inherit;background:transparent;
+  font:inherit;text-align:left;cursor:pointer;
+}
+.alchemy-editor button:focus-visible,.alchemy-editor .alchemy-minimap:focus-visible {
+  outline:1px solid var(--alchemy-link);outline-offset:-1px;
+}
+.alchemy-editor .alchemy-tree-toggle {height:35px;flex:none;justify-content:space-between;padding:0 8px 0 var(--tree-inset);gap:6px;font-size:11px;white-space:nowrap;overflow:hidden}
+.alchemy-sidebar-glyph {box-sizing:border-box;width:13px;height:12px;display:inline-block;border:1px solid currentColor;border-radius:2px;position:relative;flex:none;color:var(--alchemy-muted)}
+.alchemy-sidebar-glyph::after {content:"";position:absolute;inset:0 auto 0 3px;border-left:1px solid currentColor}
+.alchemy-editor.alchemy-tree-collapsed .alchemy-tree-toggle {padding:0;justify-content:center}
+.alchemy-tree-collapsed .alchemy-tree-toggle span:first-child {display:none}
+.alchemy-editor .alchemy-file-tree {flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--alchemy-border) transparent;padding-bottom:3px}
+.alchemy-editor .alchemy-tree-row {
+  box-sizing:border-box;height:22px;line-height:22px;gap:0;width:100%;overflow:hidden;
+  padding:0 6px 0 calc(var(--tree-inset) + var(--depth)*8px);white-space:nowrap;
+}
+.alchemy-tree-row .alchemy-file-icon {margin-right:6px}
+.alchemy-tree-row .alchemy-tree-name,.alchemy-editor-title > :is(.alchemy-title-name,.alchemy-title-location) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alchemy-editor .alchemy-tree-row:hover,.alchemy-file-picker button:hover {background:#ffffff0c}
+.alchemy-editor .alchemy-tree-row[aria-selected="true"] {background:#ffffff10}
+.alchemy-editor .alchemy-file-tree:focus-within .alchemy-tree-row[aria-selected="true"] {background:#ffffff1d}
+.alchemy-disclosure {width:16px;height:16px;flex:none;display:grid;place-items:center}
+.alchemy-tree-row[aria-expanded] .alchemy-disclosure::after {content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg)}
+.alchemy-tree-row[aria-expanded="true"] .alchemy-disclosure::after {transform:rotate(45deg)}
+.alchemy-tree-sash {position:absolute;top:0;bottom:0;right:-2px;width:4px;z-index:2;touch-action:none;cursor:col-resize}
+.alchemy-tree-sash:is(:hover,:focus-visible,:active) {background:var(--alchemy-selection)}
+.alchemy-editor-titlebar {display:flex;align-items:center;height:35px;flex:none;min-width:0}
+.alchemy-editor .alchemy-editor-title {height:100%;padding:0 9px;flex:1;gap:6px;overflow:hidden}
+.alchemy-editor .alchemy-save-file {flex:none;margin-right:4px;padding:2px 5px;gap:4px;border-radius:3px;color:var(--alchemy-muted);font:12px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;white-space:nowrap}
+.alchemy-save-file:is([data-state="dirty"],[data-state="error"])::before {content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.alchemy-editor .alchemy-save-file[data-state="dirty"] {color:var(--alchemy-fg)}
+.alchemy-editor .alchemy-save-file[data-state="error"] {color:var(--alchemy-error)}
+.alchemy-editor .alchemy-save-file:enabled:hover {background:var(--alchemy-raised);color:var(--alchemy-fg)}
+.alchemy-save-announcement {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.alchemy-editor-title .alchemy-title-name {color:var(--alchemy-fg);flex:0 1 auto}
+.alchemy-editor-title[data-preview="true"] .alchemy-title-name {font-style:italic}
+.alchemy-editor-title .alchemy-title-location {color:var(--alchemy-muted);font-size:11px;flex:1}
+.alchemy-editor-body {flex:1;min-width:0;min-height:0}
+.alchemy-editor .alchemy-text-view {display:flex;flex-direction:row}
+.alchemy-editor .alchemy-text-view .cm-scroller {flex:1;min-width:0}
+.alchemy-minimap {position:relative;flex:0 0 clamp(16px,12%,120px);touch-action:none;cursor:default;overflow:hidden}
+.alchemy-minimap canvas {display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.alchemy-minimap > span:not([hidden]) {position:absolute;left:0;right:0;background:#79797955;opacity:0;pointer-events:none;transition:opacity .1s}
+.alchemy-minimap:is(:hover,:focus-visible,:active) > span {opacity:1}
+.alchemy-file-picker {position:absolute;z-index:4;top:2px;left:50%;transform:translateX(-50%);width:min(420px,95%);max-height:70%;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--alchemy-raised);border-radius:5px;box-shadow:0 3px 12px #0008}
+.alchemy-file-picker input {width:100%;box-sizing:border-box;background:var(--alchemy-bg);color:var(--alchemy-fg);padding:4px 7px;border:1px solid var(--alchemy-border);border-radius:3px;font:inherit}
+.alchemy-picker-list {min-height:0;overflow:auto}
+.alchemy-editor .alchemy-file-picker button {width:100%;min-height:22px;padding:2px 5px;overflow-wrap:anywhere}
+@container (max-width:300px) {
+  .alchemy-editor .alchemy-editor-title {padding-inline:5px}
+  .alchemy-editor .alchemy-title-location {display:none}
+}
+
+.alchemy-explorer-header {display:flex;align-items:center}
+.alchemy-explorer-header .alchemy-tree-toggle {flex:1;min-width:0}
+.alchemy-new-file {border:0;background:transparent;color:inherit;cursor:pointer;margin-inline-end:6px;font-size:16px}

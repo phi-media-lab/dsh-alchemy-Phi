@@ -2,7 +2,9 @@
 
 English · [简体中文](QUICKSTART.zh-CN.md) · [Project home](../README.md)
 
-Start a fresh DSH session in an empty directory you can write to. This walkthrough uses a text editor, a shell with `grep`, and two short text files you create there. It works with your current tools while the portable plugins are being packaged. If you run a command yourself, paste its actual output into the conversation so the student can reason from the same observation.
+Start the workbench using the [installation commands](../README.md). In DSH Web, open a workspace, select a session and use Workspace Write for the exercise. Add your own model credentials in DSH to have a student answer your questions.
+
+Open the right sidebar and choose **Editor**. Split the pane and choose **Ghostty** in the second pane; widen the sidebar if the split control is disabled. The editor's **+** creates a file. The student can use `alchemy_create`, `alchemy_read` and `alchemy_edit` on those same files. The shell opens in the session’s directory under `.alchemy/sessions/` in your workspace. The student sends input with `alchemy_terminalSend` and reads the shared screen with `alchemy_terminalRead`.
 
 ## Set up the question
 
@@ -33,6 +35,6 @@ Once the prediction is recorded, run the command from the directory containing t
 
 ## Keep the evidence
 
-Have the student write `notes.md` in its own words. Include one prediction made before a run, the exact input and command, the observed output, and the conclusion that survived the fresh input. In a plain shell, copy the relevant output into a code block. In the original workbench, a named experiment terminal also lets you cite output lines directly.
+Have the student write `notes.md` in its own words. Include one prediction made before a run, the exact input and command, the observed output, and the conclusion that survived the fresh input. Copy the relevant Ghostty output into a code block in the note. The current portable version keeps files between launches; command archives are a separate milestone.
 
 To check the handoff, open the note in a fresh session. Could another person reconstruct the input and check the claim from the note alone? For your own material, substitute a real file and a question whose answer you can observe. Keep the order of prediction, change and observation.
