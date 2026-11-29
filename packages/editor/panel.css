@@ -46,7 +46,8 @@
 .alchemy-sidebar-glyph {box-sizing:border-box;width:13px;height:12px;display:inline-block;border:1px solid currentColor;border-radius:2px;position:relative;flex:none;color:var(--alchemy-muted)}
 .alchemy-sidebar-glyph::after {content:"";position:absolute;inset:0 auto 0 3px;border-left:1px solid currentColor}
 .alchemy-editor.alchemy-tree-collapsed .alchemy-tree-toggle {padding:0;justify-content:center}
-.alchemy-tree-collapsed .alchemy-tree-toggle span:first-child {display:none}
+.alchemy-tree-collapsed .alchemy-tree-toggle span:first-child,
+.alchemy-explorer-header .alchemy-new-file[hidden] {display:none}
 .alchemy-editor .alchemy-file-tree {flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--alchemy-border) transparent;padding-bottom:3px}
 .alchemy-editor .alchemy-tree-row {
   box-sizing:border-box;height:22px;line-height:22px;gap:0;width:100%;overflow:hidden;

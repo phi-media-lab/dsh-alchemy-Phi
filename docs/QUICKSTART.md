@@ -6,7 +6,9 @@ Why does a search find `keep` on one line and miss it inside `keeper` on another
 
 Start the workbench using the installation commands on the [project home page](../README.md). In DSH Web, open a workspace, select a session and choose **Workspace Write**. Configure your model credentials in DSH so the AI can participate.
 
-Open **Editor** in the right sidebar, split the pane and choose **Ghostty** in the second pane. Widen the sidebar if the split control is disabled. The editor’s **+** creates a file. The AI can open and edit the same files through its session tools. Ghostty starts in the session directory under `.alchemy/sessions/` in your workspace, and both of you can run a command there and read its output.
+Right-click a session name and choose **DSH Alchemy → Editor + Ghostty**. In a narrow sidebar the two panels open as tabs. Widen the sidebar and choose the same action again to see them side by side. In the same submenu, **Open session file…** lets you search that session’s files by name, and **Session notes** opens its `notes.md`. For a new blank session, select it and right-click its workspace name.
+
+The editor’s **+** creates a file. The AI can open and edit the same files through its session tools. Ghostty starts in the session directory under `.alchemy/sessions/` in your workspace, and both of you can run a command there and read its output.
 
 ## Try two explanations
 

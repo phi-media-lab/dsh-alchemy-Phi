@@ -80,14 +80,14 @@ export function fileExplorer(root,sessionId,{open,openImage,saveFile,newFile}) {
   try {prefs=JSON.parse(sessionStorage.getItem(storageKey)) || {};} catch {}
   const pinned=new Set(Array.isArray(prefs.pinned)?prefs.pinned:[]);
   const expanded=new Set(), rows=new Map();
-  let files=[],byPath=new Map(),model=makeTree([]),signature,active,focused,picker,titleClick;
+  let files=[],byPath=new Map(),model=makeTree([]),signature,active,focused,picker,refreshPicker,titleClick;
   function save() {
     try {sessionStorage.setItem(storageKey,JSON.stringify({...prefs,pinned:[...pinned]}));} catch {}
   }
   function collapse(value) {
     prefs.collapsed=value;root.classList.toggle('alchemy-tree-collapsed',value);
     toggle.ariaExpanded=String(!value);toggle.title=toggle.ariaLabel=value?'展开文件资源管理器':'折叠文件资源管理器';
-    tree.hidden=sash.hidden=value;
+    tree.hidden=sash.hidden=add.hidden=value;
   }
   function resize(width) {
     prefs.width=Math.max(82,Math.min(380,Math.round(width)));
@@ -181,7 +181,7 @@ export function fileExplorer(root,sessionId,{open,openImage,saveFile,newFile}) {
   }
   function closePicker(focus=true) {
     if (!picker) return;
-    picker.remove();picker=null;
+    picker.remove();picker=null;refreshPicker=null;
     if(focus)title.focus();
   }
   function showPicker() {
@@ -202,7 +202,7 @@ export function fileExplorer(root,sessionId,{open,openImage,saveFile,newFile}) {
         list.append(button);
       }
     }
-    input.oninput=matches;matches();input.focus();
+    refreshPicker=matches;input.oninput=matches;matches();input.focus();
     picker.onkeydown=e=>{
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePicker();return;}
       const items=[input,...list.children],i=items.indexOf(document.activeElement);
@@ -219,7 +219,9 @@ export function fileExplorer(root,sessionId,{open,openImage,saveFile,newFile}) {
     else if(e.detail===1)titleClick=setTimeout(showPicker,250);
     else if(e.detail===2 && active)pin(active);
   };
-  return {body,pin,setSaveState,isPinned:file=>pinned.has(file),
+  return {body,pin,setSaveState,
+    pickFile() {if (picker) picker.querySelector('input').focus();else showPicker();},
+    isPinned:file=>pinned.has(file),
     select(file) {
       if (active===file) return;
       active=file;focused=file;
@@ -231,7 +233,7 @@ export function fileExplorer(root,sessionId,{open,openImage,saveFile,newFile}) {
       if (next===signature)return;
       signature=next;
       files=[...data.code,...data.images.map(f=>({...f,image:true}))];
-      byPath=new Map(files.map(f=>[f.file,f]));model=makeTree(files);ancestors();render();updateTitle();
+      byPath=new Map(files.map(f=>[f.file,f]));model=makeTree(files);ancestors();render();updateTitle();refreshPicker?.();
     },
     destroy(){clearTimeout(titleClick);document.removeEventListener('pointerdown',outside,true);closePicker(false);nav.remove();main.remove();}
   };

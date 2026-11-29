@@ -15,6 +15,7 @@ import textCss from '../workbench/workbench-text.css';
 import {surfaceProperties} from '../workbench/workbench-appearance.js';
 import {wideCharacterSpacing} from '../workbench/workbench-text.js';
 import {fileExplorer} from './file-explorer.js';
+import {registerSessionMenu} from './session-menu.js';
 import {minimap} from './minimap.js';
 import iconCss from './material-icons.css';
 
@@ -264,7 +265,7 @@ function mount(root,sessionId,request,openReference) {
   listFiles();
   const poll=setInterval(sync,700);
   const filePoll=setInterval(listFiles,4000);
-  return ()=>{
+  function destroy() {
     closed=true;clearInterval(poll);clearInterval(filePoll);clearTimeout(timer);
     root.removeEventListener('keydown',saveShortcut,true);
     const source=code();
@@ -277,8 +278,9 @@ function mount(root,sessionId,request,openReference) {
       }).catch(()=>{});
     }
     conflictDialog?.remove();errorBox?.remove();editor.destroy();explorer.destroy();
-  };
+  }
+  return {destroy,navigate(params) {if (params?.pickFile) explorer.pickFile();}};
 }
 
 registerPanel({id:'@dsh-alchemy/editor',kind:'alchemy-editor',title:navigator.language.toLowerCase().startsWith('zh')?'编辑器':'Editor',
-  order:1,className:'alchemy-editor alchemy-workbench',mount,css:textCss+iconCss+css});
+  order:1,className:'alchemy-editor alchemy-workbench',setup:registerSessionMenu,mount,css:textCss+iconCss+css});
