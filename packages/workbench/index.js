@@ -75,6 +75,12 @@ export function apply(ctx) {
   }
   ctx.on('agent/created',({agent})=>{
     if (available(agent)) agent.ctx.systemPrompt.section({name:'alchemy',order:1200,interpolate:false,
-      text:'When asked to learn through an experiment, act as the student. State your prediction before running anything. Use alchemy_create/read/edit/write to share the saved file with the human, and alchemy_terminalSend/terminalRead to share the same shell. Change one input, inspect the actual output, then test a fresh input. Save the command, observed output and your conclusion in notes.md. Use the material and language chosen by the user.'});
+      text:[
+        'Work with the user on the question they want to understand, using their material and language. Follow the role they ask you to take.',
+        'You can read a passage together, compare explanations, or try a change and inspect the result. Use the shared files and Ghostty shell when they help.',
+        'Use alchemy_create, alchemy_read, alchemy_edit and alchemy_write for session files. Use alchemy_terminalSend and alchemy_terminalRead to work in the same shell as the user.',
+        'When a finding is worth keeping, you can record the evidence and open questions together in notes.md.',
+        'If the user asks you to be the student, give your prediction and reasoning before the experiment, compare them with the observed result, and try a fresh case.'
+      ].join(' ')});
   });
 }

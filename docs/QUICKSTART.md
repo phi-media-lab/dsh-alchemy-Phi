@@ -1,40 +1,40 @@
-# Lead a first student session
+# Explore a first question together
 
 English · [简体中文](QUICKSTART.zh-CN.md) · [Project home](../README.md)
 
-Start the workbench using the [installation commands](../README.md). In DSH Web, open a workspace, select a session and use Workspace Write for the exercise. Add your own model credentials in DSH to have a student answer your questions.
+Why does a search find `keep` on one line and miss it inside `keeper` on another? This short session lets you and the AI try out explanations using the same file and terminal. You can bring your own question once you’ve seen how to hand an edit or a command back and forth.
 
-Open the right sidebar and choose **Editor**. Split the pane and choose **Ghostty** in the second pane; widen the sidebar if the split control is disabled. The editor's **+** creates a file. The student can use `alchemy_create`, `alchemy_read` and `alchemy_edit` on those same files. The shell opens in the session’s directory under `.alchemy/sessions/` in your workspace. The student sends input with `alchemy_terminalSend` and reads the shared screen with `alchemy_terminalRead`.
+Start the workbench using the installation commands on the [project home page](../README.md). In DSH Web, open a workspace, select a session and choose **Workspace Write**. Configure your model credentials in DSH so the AI can participate.
 
-## Set up the question
+Open **Editor** in the right sidebar, split the pane and choose **Ghostty** in the second pane. Widen the sidebar if the split control is disabled. The editor’s **+** creates a file. The AI can open and edit the same files through its session tools. Ghostty starts in the session directory under `.alchemy/sessions/` in your workspace, and both of you can run a command there and read its output.
 
-Create `sample.txt` in the session directory. Save these two lines, with a newline after each one.
+## Try two explanations
+
+Create `sample.txt` in the editor and save these two lines.
 
 ```text
 keep
 skip
 ```
 
-Give the session this instruction:
-
-> You are the student. Before running anything, predict which line numbers and text this command will print. Give your reason in one sentence. Wait for the observation before revising your answer.
-
-Show the student the file and the command:
+Run this command in Ghostty.
 
 ```sh
 grep -n -x keep sample.txt
 ```
 
-Once the prediction is recorded, run the command from the directory containing the file. Ask the student to compare its answer with the output, including the line number.
+The output is `1:keep`. That observation fits two explanations. Perhaps the command finds any line containing `keep`. Perhaps the entire line has to match.
 
-## Change one input
+Ask the AI to change the second line to `keep` and rerun the command. Both explanations predict a second match. Now make an edit yourself: change the second line to `keeper` and save. Before either of you reruns the command, discuss which result would distinguish the explanations. Compare it with what Ghostty actually prints.
 
-1. Have the student change the second line from `skip` to `keep`. If you are operating the editor, apply that edit and save. Ask for a new prediction before running the same command.
-2. Make the next edit yourself. Replace the second line with `keeper`. Ask the student what it now expects to see and which part of the command accounts for the difference. Run it again.
-3. Ask what observation would contradict the student’s explanation. Let the student choose a new input, predict the outcome, and test it.
+## Leave a note you can revisit
 
-## Keep the evidence
+Together, write down which explanation the output supports and what in the command accounts for it. Copy the decisive input, command and output into `notes.md`. If another question comes up, leave it there too. For instance, what would happen if you removed `-x`? Either of you can try it and update the note.
 
-Have the student write `notes.md` in its own words. Include one prediction made before a run, the exact input and command, the observed output, and the conclusion that survived the fresh input. Copy the relevant Ghostty output into a code block in the note. The current portable version keeps files between launches; command archives are a separate milestone.
+## Try it as a teaching exercise
 
-To check the handoff, open the note in a fresh session. Could another person reconstruct the input and check the claim from the note alone? For your own material, substitute a real file and a question whose answer you can observe. Keep the order of prediction, change and observation.
+If you want to lead the exercise, give the AI a role for this session:
+
+> This time, you’re the student. Before we run the command, tell me which lines you think will match and why. After we see the output, choose a fresh input that could prove your explanation wrong.
+
+You can also trade places. Ask the AI to suggest an input, make your own prediction, and then run the command together.

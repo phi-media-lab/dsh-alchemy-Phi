@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {files,sessionDirectory} from './files.js';
 
-test('a person and a student see one revision, isolated from the next session', t=>{
+test('a person and an AI agent see one revision, isolated from the next session', t=>{
   const root=realpathSync(mkdtempSync(path.join(tmpdir(),'alchemy-')));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   const call=(operation,args={},id='session-one',writable=true)=>files(root,id,{operation,...args},writable);

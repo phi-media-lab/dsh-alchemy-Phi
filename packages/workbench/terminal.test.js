@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {SharedTerminals} from './terminal.js';
 
-test('simultaneous UI and student opens share the confined PTY and its directory', async () => {
+test('simultaneous UI and agent tool calls share the confined PTY and its directory', async () => {
   const launched = [], terminals = new Map();
   const directory = '/workspace/.alchemy/sessions/session-one';
   const policy = {mode:'workspace-write',workspaceRoot:'/workspace'};
@@ -24,8 +24,8 @@ test('simultaneous UI and student opens share the confined PTY and its directory
   };
   const hub = new SharedTerminals(controller);
   const open = ()=>hub.open(agent,AbortSignal.timeout(1000),directory);
-  const [panel,student]=await Promise.all([open(),open()]);
-  assert.equal(panel,student);
+  const [panel,viaTool]=await Promise.all([open(),open()]);
+  assert.equal(panel,viaTool);
   assert.equal(launched.length,1);
   assert.deepEqual(launched[0].argv,['confined','sh']);
   assert.equal(launched[0].cwd,directory);

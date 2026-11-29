@@ -1,7 +1,7 @@
 export function terminalOwner(agent,policy,directory) {
   const provider=agent.ctx.get('subprocess');
   // The native browser controller normally starts user shells. Allocate the
-  // PTY there, with the student's ordinary sandbox around the shell itself.
+  // PTY there, with the session’s ordinary sandbox around the shell itself.
   const subprocess={
     terminalEnvironment:(...args)=>provider.terminalEnvironment(...args),
     resolveExecutable:(...args)=>provider.resolveExecutable(...args),

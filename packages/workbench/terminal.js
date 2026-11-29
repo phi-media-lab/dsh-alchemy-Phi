@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {terminalOwner,useTerminal} from './terminal-io.js';
 
 // DSH owns the PTY, terminal emulator, resize ordering, retention and browser
-// stream. Only terminals allocated here may be addressed by a student tool.
+// stream. Only terminals allocated here may be addressed by a session tool.
 export class SharedTerminals {
   constructor(controller) { this.controller=controller;this.sessions=new Map(); }
 
